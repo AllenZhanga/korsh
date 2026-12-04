@@ -1,0 +1,22 @@
+{
+  "name": "korsh-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "dev": "pnpm --filter @korsh/desktop dev",
+    "build": "pnpm --filter @korsh/desktop build",
+    "typecheck": "pnpm --filter @korsh/sdk typecheck && pnpm --filter @korsh/plugin-sftp typecheck && pnpm --filter @korsh/plugin-tunnels typecheck && pnpm --filter @korsh/desktop typecheck",
+    "test": "vitest run",
+    "test:rust": "cargo test --workspace",
+    "check:rust": "cargo check --workspace",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

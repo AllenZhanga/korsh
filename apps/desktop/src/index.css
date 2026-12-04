@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --korsh-bg-base: #0d0f12;
+  --korsh-bg-surface: #13161b;
+  --korsh-bg-elevated: #1a1e25;
+  --korsh-bg-hover: #222730;
+  --korsh-border: #262b35;
+  --korsh-border-strong: #353c4a;
+  --korsh-text-primary: #e6e9ef;
+  --korsh-text-secondary: #9aa3b2;
+  --korsh-text-muted: #667080;
+  --korsh-accent: #38bdf8;
+  --korsh-accent-foreground: #08121a;
+  --korsh-success: #34d399;
+  --korsh-warning: #fbbf24;
+  --korsh-danger: #f87171;
+  --korsh-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --korsh-font-mono: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--korsh-bg-base);
+  color: var(--korsh-text-primary);
+  font-family: var(--korsh-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: var(--korsh-font-mono);
+}
+
+/* Crisp subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--korsh-border-strong);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--korsh-text-muted);
+}
+
+/* Ensure xterm fills its container cleanly */
+.xterm {
+  height: 100%;
+  width: 100%;
+  padding: 6px 8px;
+}
+
+.xterm-viewport {
+  overflow-y: auto !important;
+}

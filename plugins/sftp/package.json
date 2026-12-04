@@ -1,0 +1,27 @@
+{
+  "name": "@korsh/plugin-sftp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.tsx",
+      "import": "./src/index.tsx"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@korsh/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1"
+  },
+  "peerDependencies": {
+    "lucide-react": "^1.0.0",
+    "react": "^19.0.0"
+  }
+}

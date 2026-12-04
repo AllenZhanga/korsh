@@ -1,0 +1,30 @@
+# Rust
+/target/
+**/target/
+Cargo.lock
+
+# Node / pnpm
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.pnpm-store/
+
+# Vite / Tauri
+apps/desktop/.vite/
+apps/desktop/dist/
+*.tsbuildinfo
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & Env
+*.log
+.env
+.env.*
+!.env.example
