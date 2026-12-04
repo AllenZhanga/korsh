@@ -436,6 +436,20 @@ export const korshBridge = {
     return ['~/.ssh/id_ed25519', '~/.ssh/id_rsa'];
   },
 
+  async pickUploadFiles(): Promise<string[]> {
+    if (isTauriRuntime()) {
+      return invokeTauri<string[]>('dialog_pick_upload_files');
+    }
+    return [];
+  },
+
+  async pickDownloadPath(defaultName: string): Promise<string | null> {
+    if (isTauriRuntime()) {
+      return invokeTauri<string | null>('dialog_pick_save_path', { defaultName });
+    }
+    return null;
+  },
+
   async listPlugins(): Promise<PluginInfo[]> {
     if (isTauriRuntime()) {
       return invokeTauri<PluginInfo[]>('plugin_list');

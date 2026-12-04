@@ -365,3 +365,26 @@ pub async fn command_dispatch(
         .await
         .map_err(CommandError::from)
 }
+
+#[tauri::command]
+pub async fn dialog_pick_upload_files() -> Result<Vec<String>, CommandError> {
+    let files = rfd::AsyncFileDialog::new()
+        .set_title("Upload file(s) via SFTP")
+        .pick_files()
+        .await;
+    Ok(files
+        .unwrap_or_default()
+        .into_iter()
+        .map(|f| f.path().to_string_lossy().to_string())
+        .collect())
+}
+
+#[tauri::command]
+pub async fn dialog_pick_save_path(default_name: String) -> Result<Option<String>, CommandError> {
+    let file = rfd::AsyncFileDialog::new()
+        .set_title("Download file as...")
+        .set_file_name(&default_name)
+        .save_file()
+        .await;
+    Ok(file.map(|f| f.path().to_string_lossy().to_string()))
+}

@@ -58,6 +58,8 @@ pub fn run() {
             commands::vault_discover_ssh_keys,
             commands::plugin_list,
             commands::command_dispatch,
+            commands::dialog_pick_upload_files,
+            commands::dialog_pick_save_path,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Korsh desktop application");

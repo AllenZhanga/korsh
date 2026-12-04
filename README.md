@@ -124,7 +124,7 @@ cargo test --workspace     # Rust 微内核与加密保险库测试
 - [x] 独立 AES-256-GCM 加密保险库（`vault.korsh`）
 - [x] 交互式 Host Key 验证（TOFU）、`ProxyJump`、`keyboard-interactive`、SSH Agent 与 Keepalive
 - [x] 递归分屏工作台、命令面板与主题系统（Obsidian / Paper / Nordic Slate）
-- [ ] 基于 `russh-sftp` 的真实远程文件浏览与上传下载
+- [x] 基于 `russh-sftp` 的真实远程文件浏览、上传下载与文本快编
 - [ ] 基于 SSH 通道的真实 Local / Remote / Dynamic SOCKS5 端口转发
 - [ ] 可选主密码 + 多端云同步保险库界面
 - [ ] 外部进程 / WASM 插件沙箱运行时

@@ -18,7 +18,7 @@ use crate::session::{
 };
 use crate::vault::expand_tilde;
 
-struct KorshClientHandler {
+pub(crate) struct KorshClientHandler {
     host: String,
     port: u16,
     policy: HostKeyPolicy,
@@ -157,7 +157,7 @@ pub(crate) async fn spawn_ssh_session(
     sessions: Arc<RwLock<HashMap<SessionId, ActiveSession>>>,
     output_tx: mpsc::Sender<Bytes>,
     mut control_rx: mpsc::Receiver<SessionControl>,
-) -> Result<()> {
+) -> Result<Arc<Handle<KorshClientHandler>>> {
     let mut russh_cfg = Config::default();
     russh_cfg.inactivity_timeout = Some(Duration::from_secs(3600));
     russh_cfg.keepalive_interval = Some(Duration::from_secs(30));
@@ -252,8 +252,11 @@ pub(crate) async fn spawn_ssh_session(
         );
     });
 
+    let handle = Arc::new(handle);
+    let keep_handle = Arc::clone(&handle);
+
     tokio::spawn(async move {
-        let _keep_handle_alive = handle;
+        let _keep_handle_alive = keep_handle;
         let _keep_jump_alive = jump_handle_guard;
         while let Some(ctrl) = control_rx.recv().await {
             match ctrl {
@@ -275,7 +278,7 @@ pub(crate) async fn spawn_ssh_session(
         }
     });
 
-    Ok(())
+    Ok(handle)
 }
 
 async fn connect_via_proxy_jump(

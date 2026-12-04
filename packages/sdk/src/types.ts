@@ -189,6 +189,8 @@ export interface PluginApi {
     command: string,
     params?: Record<string, unknown>,
   ) => Promise<T>;
+  pickUploadFiles?: () => Promise<string[]>;
+  pickDownloadPath?: (defaultName: string) => Promise<string | null>;
   getActiveSession: () => SessionSummary | null;
   focusSidebarPanel: (panelId: string) => void;
 }

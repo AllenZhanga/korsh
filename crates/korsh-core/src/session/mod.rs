@@ -5,12 +5,15 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
 use bytes::Bytes;
+use russh::client::Handle;
+use russh_sftp::client::SftpSession;
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 use uuid::Uuid;
 
 use crate::bus::{CoreEvent, EventBus};
 use crate::error::{KorshError, Result};
+use ssh::KorshClientHandler;
 
 pub type SessionId = String;
 
@@ -107,6 +110,8 @@ pub enum SessionControl {
 pub(crate) struct ActiveSession {
     summary: SessionSummary,
     control_tx: mpsc::Sender<SessionControl>,
+    ssh_handle: Option<Arc<Handle<KorshClientHandler>>>,
+    sftp_session: Arc<tokio::sync::Mutex<Option<Arc<SftpSession>>>>,
 }
 
 /// Manages concurrent SSH and loopback terminal sessions.
@@ -148,7 +153,7 @@ impl SessionManager {
         let (output_tx, output_rx) = mpsc::channel::<Bytes>(512);
         let (control_tx, control_rx) = mpsc::channel::<SessionControl>(512);
 
-        if let Err(err) = ssh::spawn_ssh_session(
+        let ssh_handle = match ssh::spawn_ssh_session(
             session_id.clone(),
             config,
             Arc::clone(&self.bus),
@@ -158,13 +163,16 @@ impl SessionManager {
         )
         .await
         {
-            self.bus.publish(CoreEvent::SessionStateChanged {
-                session_id,
-                state: SessionState::Error,
-                detail: Some(err.to_string()),
-            });
-            return Err(err);
-        }
+            Ok(handle) => handle,
+            Err(err) => {
+                self.bus.publish(CoreEvent::SessionStateChanged {
+                    session_id,
+                    state: SessionState::Error,
+                    detail: Some(err.to_string()),
+                });
+                return Err(err);
+            }
+        };
 
         let mut summary = initial_summary;
         summary.state = SessionState::Connected;
@@ -178,6 +186,8 @@ impl SessionManager {
                 ActiveSession {
                     summary: summary.clone(),
                     control_tx,
+                    ssh_handle: Some(ssh_handle),
+                    sftp_session: Arc::new(tokio::sync::Mutex::new(None)),
                 },
             );
         }
@@ -222,6 +232,8 @@ impl SessionManager {
                 ActiveSession {
                     summary: summary.clone(),
                     control_tx,
+                    ssh_handle: None,
+                    sftp_session: Arc::new(tokio::sync::Mutex::new(None)),
                 },
             );
         }
@@ -260,6 +272,14 @@ impl SessionManager {
     pub fn disconnect(&self, session_id: &str) -> Result<()> {
         let tx = self.get_control_tx(session_id)?;
         let _ = tx.try_send(SessionControl::Disconnect);
+        if let Ok(mut guard) = self.sessions.write() {
+            if let Some(entry) = guard.get_mut(session_id) {
+                entry.ssh_handle = None;
+                if let Ok(mut sftp_guard) = entry.sftp_session.try_lock() {
+                    *sftp_guard = None;
+                }
+            }
+        }
         set_session_state(
             &self.sessions,
             &self.bus,
@@ -268,6 +288,61 @@ impl SessionManager {
             Some("disconnected by client".to_string()),
         );
         Ok(())
+    }
+
+    pub async fn get_or_open_sftp(&self, session_id: &str) -> Result<Arc<SftpSession>> {
+        let (ssh_handle, sftp_mutex) = {
+            let guard = self
+                .sessions
+                .read()
+                .map_err(|_| KorshError::Ssh("session registry lock poisoned".to_string()))?;
+            let entry = guard
+                .get(session_id)
+                .ok_or_else(|| KorshError::SessionNotFound(session_id.to_string()))?;
+            if entry.summary.state != SessionState::Connected {
+                return Err(KorshError::Ssh(
+                    "SFTP requires a connected SSH session".to_string(),
+                ));
+            }
+            let handle = entry.ssh_handle.as_ref().map(Arc::clone).ok_or_else(|| {
+                KorshError::Ssh("SFTP is only available on SSH sessions".to_string())
+            })?;
+            (handle, Arc::clone(&entry.sftp_session))
+        };
+
+        let mut sftp_guard = sftp_mutex.lock().await;
+        if let Some(ref existing) = *sftp_guard {
+            return Ok(Arc::clone(existing));
+        }
+
+        let channel = ssh_handle
+            .channel_open_session()
+            .await
+            .map_err(|e| KorshError::Ssh(format!("failed to open SFTP channel: {e}")))?;
+        channel
+            .request_subsystem(true, "sftp")
+            .await
+            .map_err(|e| KorshError::Ssh(format!("failed to request SFTP subsystem: {e}")))?;
+
+        let sftp = SftpSession::new(channel.into_stream())
+            .await
+            .map_err(|e| KorshError::Ssh(format!("SFTP session handshake failed: {e}")))?;
+        let sftp = Arc::new(sftp);
+        *sftp_guard = Some(Arc::clone(&sftp));
+        Ok(sftp)
+    }
+
+    pub async fn reset_sftp(&self, session_id: &str) {
+        let sftp_mutex = {
+            let Ok(guard) = self.sessions.read() else {
+                return;
+            };
+            guard.get(session_id).map(|e| Arc::clone(&e.sftp_session))
+        };
+        if let Some(mutex) = sftp_mutex {
+            let mut sftp_guard = mutex.lock().await;
+            *sftp_guard = None;
+        }
     }
 
     pub fn list(&self) -> Vec<SessionSummary> {

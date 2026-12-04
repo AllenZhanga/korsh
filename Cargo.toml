@@ -19,6 +19,7 @@ uuid = { version = "1.29", features = ["v4", "serde"] }
 bytes = "1.12"
 dirs = "7.0"
 russh = { version = "0.65", default-features = false, features = ["flate2", "ring", "rsa"] }
+russh-sftp = "4.0"
 keyring = "4.2"
 aes-gcm = { version = "0.11", features = ["zeroize"] }
 argon2 = "0.6"

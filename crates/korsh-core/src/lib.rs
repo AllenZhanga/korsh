@@ -108,13 +108,19 @@ mod tests {
         assert_eq!(plugins.len(), 2);
         assert!(plugins.iter().all(|p| p.state == PluginState::Active));
 
-        let sftp_res = core
+        let registered_cmds: Vec<String> =
+            core.commands().list().into_iter().map(|c| c.id).collect();
+        assert!(registered_cmds.contains(&"sftp.list_directory".to_string()));
+        assert!(registered_cmds.contains(&"sftp.upload_file".to_string()));
+        assert!(registered_cmds.contains(&"sftp.download_file".to_string()));
+
+        // Without an active SSH session, SFTP returns a clean error instead of mock entries.
+        let sftp_err = core
             .commands()
             .dispatch("sftp.list_directory", json!({ "path": "/var/log" }))
             .await
-            .expect("dispatch sftp.list_directory");
-        assert_eq!(sftp_res["path"], "/var/log");
-        assert!(sftp_res["entries"].is_array());
+            .expect_err("sftp without session should fail");
+        assert!(sftp_err.to_string().contains("session_id"));
 
         let created = core
             .commands()

@@ -24,6 +24,8 @@ export function createPluginApi(): PluginApi {
     registerCommand: (command) => commandRegistry.register(command),
     dispatchBackendCommand: (command, params) =>
       korshBridge.dispatchCommand(command, params ?? {}),
+    pickUploadFiles: () => korshBridge.pickUploadFiles(),
+    pickDownloadPath: (defaultName) => korshBridge.pickDownloadPath(defaultName),
     getActiveSession: () => useKorshStore.getState().getActiveSession(),
     focusSidebarPanel: (panelId) => {
       const store = useKorshStore.getState();
