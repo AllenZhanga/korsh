@@ -5,7 +5,9 @@ import { useKorshStore } from '../store/useKorshStore';
 
 export function CommandPalette() {
   const open = useKorshStore((s) => s.commandPaletteOpen);
+  const savedHosts = useKorshStore((s) => s.savedHosts);
   const setOpen = useKorshStore((s) => s.setCommandPaletteOpen);
+  const connectSavedHost = useKorshStore((s) => s.connectSavedHost);
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -36,7 +38,28 @@ export function CommandPalette() {
     }
   }, [open]);
 
-  const items = useMemo(() => commandRegistry.search(query), [query]);
+  const items = useMemo(() => {
+    const base = commandRegistry.search(query);
+    const q = query.trim().toLowerCase();
+    const hostCmds = savedHosts
+      .filter((h) => {
+        if (!q) return true;
+        return (
+          h.name.toLowerCase().includes(q) ||
+          h.host.toLowerCase().includes(q) ||
+          h.username.toLowerCase().includes(q) ||
+          (h.group ?? '').toLowerCase().includes(q)
+        );
+      })
+      .map((h) => ({
+        id: `host.connect.${h.id}`,
+        title: `Connect: ${h.name} (${h.username}@${h.host}:${h.port})`,
+        category: h.group ?? 'Host',
+        shortcut: undefined,
+        run: () => connectSavedHost(h).catch(() => {}),
+      }));
+    return [...hostCmds, ...base];
+  }, [query, savedHosts, connectSavedHost]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -53,7 +76,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-20 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 pt-20"
       onMouseDown={() => setOpen(false)}
     >
       <div

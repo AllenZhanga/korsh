@@ -82,20 +82,32 @@ export function TunnelsPanel({
         onSubmit={(e) => void handleCreate(e)}
         className="flex flex-col gap-2 border-b border-[var(--korsh-border)] p-3"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--korsh-text-muted)]">
             Add Tunnel
           </span>
-          <select
-            value={kind}
-            onChange={(e) => setKind(e.target.value as 'local' | 'remote' | 'dynamic')}
-            aria-label="Tunnel kind"
-            className="rounded border border-[var(--korsh-border)] bg-[var(--korsh-bg-base)] px-1.5 py-0.5 text-[11px] text-[var(--korsh-text-primary)] outline-none focus:border-[var(--korsh-accent)]"
-          >
-            <option value="local">Local (-L)</option>
-            <option value="remote">Remote (-R)</option>
-            <option value="dynamic">SOCKS (-D)</option>
-          </select>
+          <div className="flex items-center gap-0.5 rounded border border-[var(--korsh-border)] bg-[var(--korsh-bg-base)] p-0.5">
+            {(
+              [
+                ['local', '-L'],
+                ['remote', '-R'],
+                ['dynamic', '-D'],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setKind(val)}
+                className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                  kind === val
+                    ? 'bg-[var(--korsh-accent)] text-[var(--korsh-accent-foreground)]'
+                    : 'text-[var(--korsh-text-secondary)] hover:text-[var(--korsh-text-primary)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <input

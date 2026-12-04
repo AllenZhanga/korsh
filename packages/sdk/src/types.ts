@@ -5,11 +5,15 @@ import type { KorshTheme } from './theme';
 
 export type SessionState = 'connecting' | 'connected' | 'disconnected' | 'error';
 export type SessionTransportKind = 'ssh' | 'loopback';
-export type HostKeyPolicy = 'accept_all' | 'known_hosts';
+export type HostKeyPolicy = 'accept_all' | 'trust_and_save' | 'known_hosts';
+export type SavedAuthKind = 'auto' | 'password' | 'private_key' | 'agent';
+export type HostKeyStatus = 'unknown' | 'changed';
+export type TerminalRendererMode = 'auto' | 'dom' | 'webgl';
 
 export type AuthMethod =
   | { type: 'password'; password: string }
   | { type: 'private_key'; path: string; passphrase?: string | null }
+  | { type: 'agent' }
   | { type: 'auto' };
 
 export interface HostEntry {
@@ -21,6 +25,76 @@ export interface HostEntry {
   proxy_jump: string | null;
   forward_agent: boolean;
   source: string;
+}
+
+export interface SavedHost {
+  id: string;
+  name: string;
+  group: string | null;
+  tags: string[];
+  color: string | null;
+  pinned: boolean;
+  host: string;
+  port: number;
+  username: string;
+  auth_kind: SavedAuthKind;
+  identity_file: string | null;
+  proxy_jump: string | null;
+  notes: string | null;
+  has_saved_secret: boolean;
+  last_connected_at: number | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface SavedHostInput {
+  id?: string | null;
+  name: string;
+  group?: string | null;
+  tags?: string[];
+  color?: string | null;
+  pinned?: boolean;
+  host: string;
+  port: number;
+  username: string;
+  auth_kind: SavedAuthKind;
+  identity_file?: string | null;
+  proxy_jump?: string | null;
+  notes?: string | null;
+  secret?: string | null;
+  clear_secret?: boolean;
+}
+
+export type VaultLockState = 'uninitialized' | 'locked' | 'unlocked';
+
+export interface VaultStatus {
+  state: VaultLockState;
+  vault_path: string;
+  host_count: number;
+  updated_at: number | null;
+  cipher: string;
+  kdf: string;
+}
+
+export interface HostKeyChallenge {
+  host: string;
+  port: number;
+  key_type: string;
+  fingerprint: string;
+  status: HostKeyStatus;
+  known_hosts_line: number | null;
+}
+
+export interface KorshCommandError {
+  code: string;
+  message: string;
+  host_key?: HostKeyChallenge;
+}
+
+export interface AppRuntimeInfo {
+  platform: string;
+  webkit_dmabuf_disabled: boolean;
+  default_renderer: 'dom' | 'webgl';
 }
 
 export interface SessionConfig {

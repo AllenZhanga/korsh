@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Command, Palette } from 'lucide-react';
+import { Command, Cpu, Palette } from 'lucide-react';
 import { korshBridge } from '../bridge/korshBridge';
 import { slotRegistry } from '../plugins/bootstrap';
 import { useKorshStore } from '../store/useKorshStore';
@@ -9,8 +9,12 @@ export function StatusBar() {
   const activeThemeId = useKorshStore((s) => s.activeThemeId);
   const sessions = useKorshStore((s) => s.sessions);
   const statusMessage = useKorshStore((s) => s.statusMessage);
+  const statusLevel = useKorshStore((s) => s.statusLevel);
+  const rendererMode = useKorshStore((s) => s.rendererMode);
+  const runtimeInfo = useKorshStore((s) => s.runtimeInfo);
   const activeSession = useKorshStore((s) => s.getActiveSession());
   const cycleTheme = useKorshStore((s) => s.cycleTheme);
+  const cycleRendererMode = useKorshStore((s) => s.cycleRendererMode);
   const setActiveSidebarPanel = useKorshStore((s) => s.setActiveSidebarPanel);
   const setCommandPaletteOpen = useKorshStore((s) => s.setCommandPaletteOpen);
 
@@ -20,6 +24,8 @@ export function StatusBar() {
   const leftSlots = slotRegistry.getBySlot('statusbar.left');
   const rightSlots = slotRegistry.getBySlot('statusbar.right');
   const currentTheme = getThemeById(activeThemeId);
+  const effectiveRenderer =
+    rendererMode === 'auto' ? runtimeInfo.default_renderer : rendererMode;
 
   const ctx = {
     activeSession,
@@ -36,7 +42,9 @@ export function StatusBar() {
             className={`h-1.5 w-1.5 rounded-full ${
               activeSession?.state === 'connected'
                 ? 'bg-[var(--korsh-success)]'
-                : 'bg-[var(--korsh-text-muted)]'
+                : activeSession?.state === 'error'
+                  ? 'bg-[var(--korsh-danger)]'
+                  : 'bg-[var(--korsh-text-muted)]'
             }`}
           />
           <span className="font-mono text-[10px] text-[var(--korsh-text-muted)]">
@@ -49,7 +57,13 @@ export function StatusBar() {
         ))}
 
         {statusMessage && (
-          <span className="hidden truncate text-[11px] text-[var(--korsh-text-muted)] md:inline">
+          <span
+            className={`hidden truncate text-[11px] md:inline ${
+              statusLevel === 'error'
+                ? 'text-[var(--korsh-danger)]'
+                : 'text-[var(--korsh-text-secondary)]'
+            }`}
+          >
             {statusMessage}
           </span>
         )}
@@ -59,6 +73,20 @@ export function StatusBar() {
         {rightSlots.map((slot) => (
           <div key={slot.id}>{slot.render(ctx)}</div>
         ))}
+
+        <button
+          type="button"
+          onClick={cycleRendererMode}
+          title={`Terminal Renderer: ${rendererMode.toUpperCase()} (Active: ${effectiveRenderer.toUpperCase()})`}
+          className="flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] text-[var(--korsh-text-secondary)] transition-colors hover:bg-[var(--korsh-bg-hover)] hover:text-[var(--korsh-text-primary)]"
+        >
+          <Cpu className="h-3 w-3 text-[var(--korsh-accent)]" />
+          <span>
+            {rendererMode === 'auto'
+              ? `Auto(${effectiveRenderer.toUpperCase()})`
+              : rendererMode.toUpperCase()}
+          </span>
+        </button>
 
         <button
           type="button"

@@ -34,6 +34,7 @@ pub enum SessionState {
 #[serde(rename_all = "snake_case")]
 pub enum HostKeyPolicy {
     AcceptAll,
+    TrustAndSave,
     #[default]
     KnownHosts,
 }
@@ -48,6 +49,7 @@ pub enum AuthMethod {
         path: String,
         passphrase: Option<String>,
     },
+    Agent,
     #[default]
     Auto,
 }

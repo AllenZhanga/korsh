@@ -25,18 +25,25 @@ pub struct KorshCore {
 impl KorshCore {
     /// Create a production microkernel instance backed by the OS native credential store.
     pub fn new() -> Result<Self> {
-        Self::with_secret_store(Arc::new(OsKeyringStore::default()))
+        let vault = VaultService::new(Arc::new(OsKeyringStore::default()))?;
+        Self::with_vault(vault)
     }
 
     /// Create an isolated in-memory microkernel instance suited for tests and headless tooling.
     pub fn new_in_memory() -> Result<Self> {
-        Self::with_secret_store(Arc::new(MemorySecretStore::new()))
+        let vault = VaultService::new_in_memory(Arc::new(MemorySecretStore::new()));
+        Self::with_vault(vault)
     }
 
     pub fn with_secret_store(secret_store: Arc<dyn SecretStore>) -> Result<Self> {
+        let vault = VaultService::new(secret_store)?;
+        Self::with_vault(vault)
+    }
+
+    fn with_vault(vault: VaultService) -> Result<Self> {
         let bus = Arc::new(EventBus::default());
         let commands = Arc::new(CommandDispatcher::new());
-        let vault = Arc::new(VaultService::new(secret_store));
+        let vault = Arc::new(vault);
         let sessions = Arc::new(SessionManager::new(Arc::clone(&bus)));
         let plugins = Arc::new(PluginRegistry::new(
             Arc::clone(&bus),

@@ -78,6 +78,7 @@ export function applyThemeToDocument(
   }
   root.setAttribute('data-korsh-appearance', theme.appearance);
   root.setAttribute('data-korsh-theme', theme.id);
+  root.style.colorScheme = theme.appearance;
   for (const [key, cssVar] of CSS_TOKEN_MAP) {
     root.style.setProperty(cssVar, theme.colors[key]);
   }

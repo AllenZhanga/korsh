@@ -62,7 +62,10 @@ describe('plugin bootstrap', () => {
     expect(statusLeft.map((s) => s.id)).toEqual(['korsh.tunnels.status']);
 
     const commandIds = commandRegistry.list().map((c) => c.id);
-    expect(commandIds).toContain('korsh.session.newDemo');
+    expect(commandIds).toContain('korsh.hosts.new');
+    expect(commandIds).toContain('korsh.hosts.dashboard');
+    expect(commandIds).toContain('korsh.session.quickConnect');
+    expect(commandIds).toContain('korsh.terminal.cycleRenderer');
     expect(commandIds).toContain('korsh.sftp.open');
     expect(commandIds).toContain('korsh.tunnels.open');
   });

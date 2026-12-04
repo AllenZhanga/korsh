@@ -340,7 +340,7 @@ mod tests {
         let bus = Arc::new(EventBus::new(32));
         let commands = Arc::new(CommandDispatcher::new());
         let sessions = Arc::new(SessionManager::new(Arc::clone(&bus)));
-        let vault = Arc::new(VaultService::new(Arc::new(MemorySecretStore::new())));
+        let vault = Arc::new(VaultService::new_in_memory(Arc::new(MemorySecretStore::new())));
         let registry = PluginRegistry::new(bus, commands, sessions, vault);
 
         registry

@@ -69,7 +69,7 @@ export function SftpPanel({ api, activeSession }: SftpPanelProps) {
           No active session selected
         </p>
         <p className="leading-relaxed">
-          Connect to an SSH host or launch the demo loopback terminal to inspect remote directories via SFTP.
+          Connect to an SSH host to inspect remote directories via SFTP.
         </p>
       </div>
     );

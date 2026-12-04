@@ -36,13 +36,26 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::app_runtime_info,
             commands::session_connect,
-            commands::session_connect_demo,
+            commands::session_connect_saved_host,
             commands::session_write,
             commands::session_resize,
             commands::session_disconnect,
             commands::session_list,
+            commands::vault_status,
+            commands::vault_initialize,
+            commands::vault_unlock,
+            commands::vault_lock,
+            commands::vault_reload,
+            commands::vault_change_master_password,
+            commands::vault_set_path,
             commands::vault_list_hosts,
+            commands::vault_list_saved_hosts,
+            commands::vault_upsert_saved_host,
+            commands::vault_delete_saved_host,
+            commands::vault_import_ssh_config_host,
+            commands::vault_discover_ssh_keys,
             commands::plugin_list,
             commands::command_dispatch,
         ])

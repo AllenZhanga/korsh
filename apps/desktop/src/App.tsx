@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { korshBridge } from './bridge/korshBridge';
 import { CommandPalette } from './components/CommandPalette';
+import { HostEditorModal } from './components/HostEditorModal';
+import { HostKeyModal } from './components/HostKeyModal';
+import { PasswordPromptModal } from './components/PasswordPromptModal';
 import { QuickConnectModal } from './components/QuickConnectModal';
 import { Sidebar } from './components/Sidebar';
 import { SplitWorkspace } from './components/SplitWorkspace';
@@ -36,6 +39,9 @@ export function App() {
       <StatusBar />
       <CommandPalette />
       <QuickConnectModal />
+      <HostEditorModal />
+      <HostKeyModal />
+      <PasswordPromptModal />
     </div>
   );
 }

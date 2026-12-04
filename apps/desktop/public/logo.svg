@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="korsh-bg" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171e29" />
+      <stop offset="100%" stop-color="#0b0e14" />
+    </linearGradient>
+    <linearGradient id="korsh-accent" x1="190" y1="130" x2="350" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="korsh-stem" x1="140" y1="130" x2="140" y2="382" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#korsh-bg)" stroke="#2b3748" stroke-width="14" />
+  <rect x="38" y="38" width="436" height="436" rx="94" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2" />
+
+  <!-- K left vertical stem -->
+  <rect x="118" y="136" width="44" height="240" rx="22" fill="url(#korsh-stem)" />
+
+  <!-- K right chevron -->
+  <path
+    d="M312 156L208 256L312 356"
+    stroke="url(#korsh-accent)"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Terminal cursor bar -->
+  <rect x="334" y="340" width="64" height="36" rx="18" fill="#38bdf8" />
+</svg>

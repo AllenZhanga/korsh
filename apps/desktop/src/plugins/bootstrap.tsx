@@ -61,12 +61,19 @@ export function initializeFrontendPlugins(
   // Register core workbench commands.
   disposers.push(
     commandRegistry.register({
-      id: 'korsh.session.newDemo',
-      title: 'New Demo Loopback Terminal',
-      category: 'Session',
-      shortcut: 'Alt+T',
-      keywords: ['demo', 'loopback', 'terminal', 'shell'],
-      run: () => useKorshStore.getState().openDemoTab(),
+      id: 'korsh.hosts.new',
+      title: 'New SSH Host...',
+      category: 'Hosts',
+      shortcut: 'Alt+H',
+      keywords: ['new', 'add', 'host', 'ssh', 'save'],
+      run: () => useKorshStore.getState().openNewHostEditor(),
+    }),
+    commandRegistry.register({
+      id: 'korsh.hosts.dashboard',
+      title: 'Open Hosts Dashboard',
+      category: 'View',
+      keywords: ['hosts', 'dashboard', 'home', 'manager'],
+      run: () => useKorshStore.getState().setShowDashboard(true),
     }),
     commandRegistry.register({
       id: 'korsh.session.quickConnect',
@@ -78,7 +85,7 @@ export function initializeFrontendPlugins(
     }),
     commandRegistry.register({
       id: 'korsh.pane.splitRight',
-      title: 'Split Active Pane Right',
+      title: 'Duplicate Session Split Right',
       category: 'Workspace',
       shortcut: 'Alt+\\',
       keywords: ['split', 'horizontal', 'pane'],
@@ -86,7 +93,7 @@ export function initializeFrontendPlugins(
     }),
     commandRegistry.register({
       id: 'korsh.pane.splitDown',
-      title: 'Split Active Pane Down',
+      title: 'Duplicate Session Split Down',
       category: 'Workspace',
       shortcut: 'Alt+-',
       keywords: ['split', 'vertical', 'pane'],
@@ -99,6 +106,13 @@ export function initializeFrontendPlugins(
       shortcut: 'Alt+B',
       keywords: ['sidebar', 'panel', 'collapse'],
       run: () => useKorshStore.getState().toggleSidebar(),
+    }),
+    commandRegistry.register({
+      id: 'korsh.terminal.cycleRenderer',
+      title: 'Cycle Terminal Renderer (Auto / DOM / WebGL)',
+      category: 'Performance',
+      keywords: ['renderer', 'dom', 'webgl', 'performance', 'lag'],
+      run: () => useKorshStore.getState().cycleRendererMode(),
     }),
     commandRegistry.register({
       id: 'korsh.hosts.open',
@@ -121,7 +135,6 @@ export function initializeFrontendPlugins(
     );
   }
 
-  // Activate official & community plugins using the unified @korsh/sdk PluginApi.
   for (const plugin of extraPlugins) {
     const cleanup = plugin.activate(api);
     if (cleanup) {

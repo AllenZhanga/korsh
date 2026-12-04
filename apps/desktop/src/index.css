@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --korsh-bg-base: #0d0f12;
   --korsh-bg-surface: #13161b;
   --korsh-bg-elevated: #1a1e25;
@@ -35,6 +36,12 @@ body,
   color: var(--korsh-text-primary);
   font-family: var(--korsh-font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea,
+select {
+  color-scheme: inherit;
 }
 
 .font-mono {

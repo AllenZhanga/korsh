@@ -1,4 +1,22 @@
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum HostKeyStatus {
+    Unknown,
+    Changed,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct HostKeyChallenge {
+    pub host: String,
+    pub port: u16,
+    pub key_type: String,
+    pub fingerprint: String,
+    pub status: HostKeyStatus,
+    pub known_hosts_line: Option<usize>,
+}
 
 #[derive(Debug, Error)]
 pub enum KorshError {
@@ -7,6 +25,9 @@ pub enum KorshError {
 
     #[error("SSH protocol error: {0}")]
     Ssh(String),
+
+    #[error("Host key verification required for {}:{} ({})", .0.host, .0.port, .0.fingerprint)]
+    HostKeyVerificationRequired(HostKeyChallenge),
 
     #[error("SSH authentication failed: {0}")]
     AuthFailed(String),

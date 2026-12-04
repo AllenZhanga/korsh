@@ -131,6 +131,7 @@ describe('@korsh/sdk Theme Engine', () => {
     applyThemeToDocument(theme, fakeElement);
     expect(attrs.get('data-korsh-appearance')).toBe('dark');
     expect(attrs.get('data-korsh-theme')).toBe('test-theme');
+    expect(fakeElement.style.colorScheme).toBe('dark');
     expect(props.get('--korsh-bg-base')).toBe('#111111');
     expect(props.get('--korsh-accent')).toBe('#38bdf8');
   });
